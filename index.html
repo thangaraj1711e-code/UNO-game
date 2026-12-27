@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNO! Arcade — Real-Time Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="theme-red">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Global Top Controls on Home/Lobby -->
+  <button id="soundToggleFloat" class="sound-pill floating-sound" type="button" title="Toggle Sound">
+    <span class="sound-icon">🔊</span>
+    <span class="sound-label">Sound On</span>
+  </button>
+
+  <!-- ═══════════════ HOME / LANDING VIEW ═══════════════ -->
+  <main id="homeView" class="view active">
+    <div class="home-shell">
+      <header class="brand-hero">
+        <div class="logo-stack" aria-hidden="true">
+          <div class="mini-card c-blue">7</div>
+          <div class="mini-card c-yellow">+2</div>
+          <div class="mini-card c-red">UNO</div>
+          <div class="mini-card c-green">↻</div>
+        </div>
+        <h1 class="brand-title">UNO! <span>ARCADE</span></h1>
+        <p class="brand-subtitle">Fast, tactile 2–10 player tabletop UNO with instant rooms &amp; bots.</p>
+      </header>
+
+      <section class="glass-card nickname-panel">
+        <label for="nicknameInput" class="field-label">Your Nickname</label>
+        <input
+          id="nicknameInput"
+          class="text-input"
+          type="text"
+          maxlength="18"
+          placeholder="e.g. Alex, CardShark..."
+          autocomplete="nickname"
+        />
+      </section>
+
+      <div class="home-grid">
+        <!-- Create Room -->
+        <section class="glass-card action-card create-card">
+          <div class="card-badge">HOST A TABLE</div>
+          <h2>Create Room</h2>
+          <p>Spin up a private 6-character code &amp; invite link for up to 10 players or bots.</p>
+          <div class="bot-fill-row">
+            <label for="botCountSelect" class="field-label">Bot Fill (Optional)</label>
+            <select id="botCountSelect" class="select-input">
+              <option value="0">0 Bots (Friends Only)</option>
+              <option value="1">1 Bot (2P)</option>
+              <option value="2">2 Bots (3P)</option>
+              <option value="3">3 Bots (4P)</option>
+              <option value="4">4 Bots (5P • Double Deck)</option>
+              <option value="5">5 Bots (6P • Double Deck)</option>
+              <option value="6">6 Bots (7P • Double Deck)</option>
+              <option value="7">7 Bots (8P • Double Deck)</option>
+              <option value="8">8 Bots (9P • Double Deck)</option>
+              <option value="9">9 Bots (Instant 10P • Double Deck)</option>
+            </select>
+          </div>
+          <button id="createRoomBtn" class="btn btn-primary btn-lg" type="button">
+            ✨ Create Room
+          </button>
+        </section>
+
+        <!-- Join Room -->
+        <section class="glass-card action-card join-card">
+          <div class="card-badge blue">JOIN A TABLE</div>
+          <h2>Join Room</h2>
+          <p>Enter a 6-character room code shared by your host.</p>
+          <div class="join-input-row">
+            <label for="roomCodeInput" class="field-label">Room Code</label>
+            <input
+              id="roomCodeInput"
+              class="text-input code-input"
+              type="text"
+              maxlength="6"
+              placeholder="ABC123"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button id="joinRoomBtn" class="btn btn-secondary btn-lg" type="button">
+            🚀 Join Room
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════ WAITING LOBBY VIEW ═══════════════ -->
+  <main id="lobbyView" class="view">
+    <div class="lobby-shell">
+      <header class="lobby-header glass-card">
+        <div class="room-code-block">
+          <span class="field-label">ROOM CODE</span>
+          <div class="room-code-row">
+            <strong id="lobbyRoomCode" class="room-code-display">------</strong>
+            <button id="copyCodeBtn" class="btn btn-chip" type="button">Copy Code</button>
+            <button id="copyInviteBtn" class="btn btn-chip accent" type="button">🔗 Copy Invite Link</button>
+          </div>
+        </div>
+        <button id="leaveLobbyBtn" class="btn btn-ghost-danger" type="button">Leave Room</button>
+      </header>
+
+      <div class="lobby-grid">
+        <!-- Players Seat List -->
+        <section class="glass-card lobby-players-panel">
+          <div class="panel-header">
+            <h2>Table Seats <span id="lobbySeatCount" class="count-pill">1/10 Players</span></h2>
+            <div class="panel-header-actions">
+              <span id="lobbyDeckBadge" class="deck-mode-pill">108-Card Deck</span>
+              <button id="addBotBtn" class="btn btn-chip" type="button">+ Add Bot</button>
+            </div>
+          </div>
+
+          <ul id="lobbyPlayerList" class="player-seat-list"></ul>
+
+          <div class="lobby-footer-actions">
+            <button id="readyToggleBtn" class="btn btn-secondary btn-lg" type="button">
+              ✅ Ready Up
+            </button>
+            <button id="startGameBtn" class="btn btn-primary btn-lg" type="button">
+              🃏 Start Game
+            </button>
+          </div>
+          <p id="lobbyHint" class="lobby-hint"></p>
+        </section>
+
+        <!-- Lobby Chat -->
+        <section class="glass-card lobby-chat-panel">
+          <div class="panel-header">
+            <h2>Table Chat</h2>
+          </div>
+          <div class="quick-reactions" data-reaction-bar></div>
+          <div id="lobbyChatMessages" class="chat-messages"></div>
+          <form id="lobbyChatForm" class="chat-form">
+            <input
+              id="lobbyChatInput"
+              class="text-input"
+              type="text"
+              maxlength="140"
+              placeholder="Say hi to the table..."
+              autocomplete="off"
+            />
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════ GAME TABLE VIEW ═══════════════ -->
+  <main id="gameView" class="view">
+    <!-- Top HUD -->
+    <header class="game-hud">
+      <div class="hud-left">
+        <span class="hud-pill code-pill" id="hudRoomCode" title="Click to copy invite link">ROOM: ------</span>
+        <span class="hud-pill color-pill" id="hudActiveColor">
+          <span class="color-dot"></span>
+          <span class="color-name">RED</span>
+        </span>
+      </div>
+
+      <div class="hud-center">
+        <div id="lastActionBanner" class="action-banner">Game starting...</div>
+      </div>
+
+      <div class="hud-right">
+        <button id="hudSoundBtn" class="btn btn-hud" type="button" title="Toggle Sound">🔊</button>
+        <button id="hudChatBtn" class="btn btn-hud" type="button" title="Table Chat">
+          💬 <span id="chatUnreadBadge" class="unread-badge hidden">0</span>
+        </button>
+        <button id="hudLeaveBtn" class="btn btn-hud danger" type="button" title="Leave Room">Leave</button>
+      </div>
+    </header>
+
+    <!-- Felt Tabletop -->
+    <section class="tabletop">
+      <!-- Floating Reactions Layer -->
+      <div id="floatingReactions" class="floating-reactions" aria-hidden="true"></div>
+
+      <!-- Opponent & Center Oval Table Arena -->
+      <div id="tableArena" class="table-arena">
+        <div id="seatsTop" class="seats-arc seats-top"></div>
+        <div id="seatsLeft" class="seats-arc seats-left"></div>
+
+        <!-- Center Table (Deck, Direction Ring, Discard) -->
+        <div class="center-arena">
+          <div id="directionRing" class="direction-ring cw" aria-hidden="true">
+            <svg viewBox="0 0 220 220" class="ring-svg">
+              <defs>
+                <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                  <path d="M1,1 L7,4 L1,7 Z" fill="currentColor" />
+                </marker>
+              </defs>
+              <circle cx="110" cy="110" r="96" class="ring-track" />
+              <path d="M 110,14 A 96,96 0 0,1 206,110" class="ring-arc" marker-end="url(#arrowHead)" />
+              <path d="M 110,206 A 96,96 0 0,1 14,110" class="ring-arc" marker-end="url(#arrowHead)" />
+            </svg>
+          </div>
+
+          <div class="piles-cluster">
+            <!-- Draw Deck -->
+            <div class="pile-slot">
+              <button id="drawDeckBtn" class="draw-deck" type="button" title="Draw a card">
+                <div class="uno-card card-back deck-layer-2"></div>
+                <div class="uno-card card-back deck-layer-1"></div>
+                <div class="uno-card card-back deck-top">
+                  <div class="card-oval dark-oval">
+                    <span class="uno-word">UNO</span>
+                  </div>
+                </div>
+                <span id="drawCountBadge" class="deck-count">0</span>
+              </button>
+              <span class="pile-caption" id="drawDeckCaption">DRAW</span>
+            </div>
+
+            <!-- Discard Pile -->
+            <div class="pile-slot">
+              <div id="discardPile" class="discard-pile"></div>
+              <span class="pile-caption">DISCARD</span>
+            </div>
+          </div>
+
+          <div class="table-meta-strip">
+            <span id="directionLabel" class="direction-pill">↻ Clockwise</span>
+            <span id="activeColorBadge" class="active-color-badge red">RED</span>
+            <span id="deckModeBadge" class="direction-pill">108 Cards</span>
+          </div>
+        </div>
+
+        <div id="seatsRight" class="seats-arc seats-right"></div>
+      </div>
+
+      <!-- Bottom Player Dock -->
+      <section class="player-dock">
+        <div class="player-controls-bar">
+          <div id="mySeatStatus" class="my-seat-status">
+            <span class="turn-dot"></span>
+            <span id="myTurnText">Waiting...</span>
+          </div>
+
+          <div class="dock-buttons">
+            <button id="passTurnBtn" class="btn btn-secondary hidden" type="button">
+              ⏭️ Pass Turn
+            </button>
+            <button id="unoBtn" class="btn btn-uno" type="button">
+              UNO!
+            </button>
+          </div>
+        </div>
+
+        <div id="myHandContainer" class="hand-scroll">
+          <div id="myHand" class="player-hand"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Slide-over Chat & Reactions Drawer -->
+    <aside id="chatDrawer" class="chat-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h3>Table Chat &amp; Reactions</h3>
+        <button id="closeChatBtn" class="btn btn-chip" type="button">✕</button>
+      </div>
+      <div class="quick-reactions" data-reaction-bar></div>
+      <div id="gameChatMessages" class="chat-messages"></div>
+      <form id="gameChatForm" class="chat-form">
+        <input
+          id="gameChatInput"
+          class="text-input"
+          type="text"
+          maxlength="140"
+          placeholder="Type a message..."
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- ═══════════════ WILD COLOR PICKER MODAL ═══════════════ -->
+  <div id="colorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="colorModalTitle">
+    <div class="modal-card color-modal-card">
+      <h3 id="colorModalTitle">Choose Wild Color</h3>
+      <div class="color-wheel-grid">
+        <button class="color-choice red" data-color="red" type="button">RED</button>
+        <button class="color-choice yellow" data-color="yellow" type="button">YELLOW</button>
+        <button class="color-choice green" data-color="green" type="button">GREEN</button>
+        <button class="color-choice blue" data-color="blue" type="button">BLUE</button>
+      </div>
+      <button id="cancelColorBtn" class="btn btn-chip" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ WINNER / ROUND SUMMARY MODAL ═══════════════ -->
+  <div id="winnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+    <div class="modal-card winner-modal-card">
+      <div class="trophy-burst">🏆</div>
+      <h2 id="winnerTitle">Player Wins!</h2>
+      <p id="winnerSubtitle" class="winner-subtitle">Round Complete</p>
+
+      <div id="scoreboardList" class="scoreboard-list"></div>
+
+      <div class="winner-actions">
+        <button id="playAgainBtn" class="btn btn-primary btn-lg" type="button">🔄 Back to Lobby</button>
+        <button id="winnerLeaveBtn" class="btn btn-ghost-danger" type="button">Leave Room</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
